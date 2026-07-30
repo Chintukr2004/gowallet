@@ -13,7 +13,7 @@ func main() {
 	//1.  load configuration
 	cfg := config.LoadConfig()
 
-	db, err := database.Connectwithretry(cfg.DBDSN)
+	db, err := database.ConnectWithRetry(cfg.DBDSN)
 	if err != nil {
 		log.Fatalf("Critical error : Could not connect to database after retries")
 	}

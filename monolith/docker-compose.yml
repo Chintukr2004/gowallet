@@ -4,20 +4,16 @@ services:
   mysql:
     image: mysql:8.0
     container_name: gowallet-mysql
-   
-    enviroment:
+    environment:
       MYSQL_ROOT_PASSWORD: Chintukr2004@
-      MYSQL_DATABASE: goowallet
+      MYSQL_DATABASE: gowallet
       MYSQL_USER: gowallet_user
       MYSQL_PASSWORD: gowallet_password
     ports:
-      - "3306:3305"
+      - "3306:3306"
     volumes:
       - mysql_data:/var/lib/mysql
     restart: always
 
-
-volume:
-mysql_data:
-
- 
+volumes:
+  mysql_data:
