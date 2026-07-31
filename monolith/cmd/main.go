@@ -5,6 +5,7 @@ import (
 
 	"github.com/Chintukr2004/gowallet/monolith/internal/config"
 	"github.com/Chintukr2004/gowallet/monolith/internal/database"
+	"github.com/Chintukr2004/gowallet/monolith/internal/logger"
 	UserHandler "github.com/Chintukr2004/gowallet/monolith/internal/user/handler"
 	UserRepository "github.com/Chintukr2004/gowallet/monolith/internal/user/repository"
 	userService "github.com/Chintukr2004/gowallet/monolith/internal/user/service"
@@ -13,14 +14,16 @@ import (
 )
 
 func main() {
-	log.Println("Starting monolith appllication")
+
+	logger.InitLogger()
+	logger.Log.Info("Starting Monolith Wallet Application")
 
 	//1.  load configuration
 	cfg := config.LoadConfig()
 
 	db, err := database.ConnectWithRetry(cfg.DBDSN)
 	if err != nil {
-		log.Fatalf("Critical error : Could not connect to database after retries")
+		logger.Log.Error("Critical Error: Could not connect to database after retries", "error", err)
 	}
 	defer db.Close()
 
@@ -41,9 +44,9 @@ func main() {
 
 	// start server
 
-	log.Println("Server running on port 8080....")
+	logger.Log.Info("Server running on port 8080....")
 	if err := r.Run(":8080"); err != nil {
-		log.Fatalf("Server failed to run: %v", err)
+		logger.Log.Error("Server failed to run", "error", err)
 	}
 
 }
