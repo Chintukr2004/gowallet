@@ -84,43 +84,6 @@ func (s *userService) UpdateProfile(ctx context.Context, id string, req model.Up
 	return s.repo.GetByID(ctx, id)
 }
 
-// func (s *userService) Login(ctx context.Context, req model.LoginRequest) (*model.LoginResponse, error) {
-// 	//find by email
-
-// 	user, err := s.repo.GetByEmail(ctx, req.Email)
-// 	if err != nil {
-// 		return nil, customError.NewAppError(http.StatusUnauthorized, "INVALID_CRREDENTIALS", "wrong email or password")
-// 	}
-// 	if user == nil {
-// 		return nil, customError.NewAppError(http.StatusUnauthorized, "INVALID_CRREDENTIALS", "wrong email or password")
-
-// 	}
-
-// 	//verufy hash password
-// 	err = bcrypt.CompareHashAndPassword([]byte(user.PasswordHash), []byte(req.Password))
-
-// 	if err != nil {
-// 		return nil, customError.NewAppError(http.StatusUnauthorized, "INVALID_CRREDENTIALS", "wrong email or password")
-// 	}
-// 	//generate access token 15 minutes
-// 	accessToken, err := auth.GenerateToken(user.ID, user.Email, 15*time.Minute)
-// 	if err != nil {
-// 		return nil, customError.ErrInternalServer
-// 	}
-// 	//generate refreshTOken 7 days
-// 	refreshToken, err := auth.GenerateToken(user.ID, user.Email, 7*24*time.Hour)
-// 	if err != nil {
-// 		return nil, customError.ErrInternalServer
-// 	}
-
-// 	//return the tokens
-
-// 	return &model.LoginResponse{
-// 		AccessToken:  accessToken,
-// 		RefreshToken: refreshToken,
-// 	}, nil
-// }
-
 func (s *userService) Login(ctx context.Context, req model.LoginRequest) (*model.LoginResponse, error) {
 	// find by email
 	user, err := s.repo.GetByEmail(ctx, req.Email)
