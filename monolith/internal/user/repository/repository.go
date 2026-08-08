@@ -60,7 +60,6 @@ func (r *mysqlUserRepository) GetByEmail(ctx context.Context, email string) (*mo
 
 	return u, nil
 }
-
 func (r *mysqlUserRepository) Update(ctx context.Context, u *model.User) error {
 	query := `UPDATE users SET full_name = ? WHERE id = ?`
 	_, err := r.db.ExecContext(ctx, query, u.FullName, u.ID)
