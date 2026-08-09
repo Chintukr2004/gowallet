@@ -7,10 +7,12 @@ import (
 	"github.com/Chintukr2004/gowallet/monolith/internal/database"
 	"github.com/Chintukr2004/gowallet/monolith/internal/logger"
 	"github.com/Chintukr2004/gowallet/monolith/internal/middleware"
-	UserHandler "github.com/Chintukr2004/gowallet/monolith/internal/user/handler"
+	userHandler "github.com/Chintukr2004/gowallet/monolith/internal/user/handler"
 	UserRepository "github.com/Chintukr2004/gowallet/monolith/internal/user/repository"
 	userService "github.com/Chintukr2004/gowallet/monolith/internal/user/service"
-
+	walletHandler "github.com/Chintukr2004/gowallet/monolith/internal/wallet/handler"
+	walletRepository "github.com/Chintukr2004/gowallet/monolith/internal/wallet/repository"
+	walletService "github.com/Chintukr2004/gowallet/monolith/internal/wallet/service"
 	"github.com/gin-gonic/gin"
 )
 
@@ -32,12 +34,17 @@ func main() {
 
 	//1. Initiate layer
 	uRepo := UserRepository.NewMySQLUserRepository(db)
-	uSvc := userService.NewUserService(uRepo)
-	uHandler := UserHandler.NewUserHandler(uSvc)
+	wRepo := walletRepository.NewMySQLWalletRepository(db)
+
+	uSvc := userService.NewUserService(db, uRepo, wRepo)
+	wSvc := walletService.NewWalletService(wRepo)
+
+	uHandler := userHandler.NewUserHandler(uSvc)
+	wHandler := walletHandler.NewWalletHandler(wSvc)
 
 	//2. setup gin router
-	r := gin.Default()
-
+	r := gin.New()
+	r.Use(gin.Recovery())
 	r.Use(middleware.ErrorHandler())
 
 	//Protected routes
@@ -46,15 +53,17 @@ func main() {
 		// Public routes
 		v1.POST("/users/register", uHandler.Register)
 		v1.POST("/users/login", uHandler.Login)
-		v1.POST("/users", uHandler.Register)
-		v1.GET("/users/:id", uHandler.GetProfile)
-		v1.PUT("/users/:id", uHandler.UpdateProfile)
+		// v1.POST("/users", uHandler.Register)
+		// v1.GET("/users/:id", uHandler.GetProfile)
+		// v1.PUT("/users/:id", uHandler.UpdateProfile)
 
 		// Protected routes (requires valid JWT token)
 		protected := v1.Group("")
 		protected.Use(middleware.AuthMiddleware())
 		{
 			protected.GET("/users/me", uHandler.GetProfileMe)
+			protected.GET("/wallets/me", wHandler.GetMyWallet)
+
 		}
 	}
 	// start server
